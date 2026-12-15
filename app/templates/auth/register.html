@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}Регистрация — Дело рядом{% endblock %}
+{% block content %}<section class="auth-section"><div class="auth-card auth-card-wide"><div class="eyebrow">НАЧНИТЕ СЕЙЧАС</div><h1>Создать аккаунт</h1><p class="muted">Заказывайте услуги или находите новых клиентов.</p>
+<form method="post" class="form-stack"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<label>Как к вам обращаться<input name="full_name" value="{{ form.get('full_name','') }}" required minlength="2" maxlength="100" autocomplete="name"></label>
+<label>Email<input type="email" name="email" value="{{ form.get('email','') }}" required maxlength="254" autocomplete="email"></label>
+<label>Город<input name="city" value="{{ form.get('city','') }}" required maxlength="100" placeholder="Например, Москва"></label>
+<fieldset class="role-choice"><legend>Тип аккаунта</legend><label class="radio-card"><input type="radio" name="role" value="customer" {% if form.get('role','customer')=='customer' %}checked{% endif %}><span><b>Я заказчик</b><small>Хочу находить исполнителей для своих задач</small></span></label><label class="radio-card"><input type="radio" name="role" value="specialist" {% if form.get('role')=='specialist' %}checked{% endif %}><span><b>Я специалист</b><small>Хочу предлагать услуги и получать заказы</small></span></label></fieldset>
+<label>Пароль<input type="password" name="password" required minlength="10" autocomplete="new-password"><small>Не менее 10 символов.</small></label>
+<label>Повторите пароль<input type="password" name="password_confirm" required minlength="10" autocomplete="new-password"></label>
+<button class="button button-primary button-wide" type="submit">Зарегистрироваться</button></form>
+<p class="auth-bottom">Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a></p></div></section>{% endblock %}

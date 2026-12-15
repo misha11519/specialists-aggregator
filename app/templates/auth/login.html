@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Вход — Дело рядом{% endblock %}
+{% block content %}<section class="auth-section"><div class="auth-card"><div class="eyebrow">РАДЫ ВАС ВИДЕТЬ</div><h1>Войти в аккаунт</h1><p class="muted">Продолжите работу с заданиями и заказами.</p>
+<form method="post" class="form-stack"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+<label>Email<input type="email" name="email" value="{{ email }}" required maxlength="254" autocomplete="email"></label>
+<label>Пароль<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="button button-primary button-wide" type="submit">Войти</button></form>
+<p class="auth-bottom">Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a></p></div></section>{% endblock %}

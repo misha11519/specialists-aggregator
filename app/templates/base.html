@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f5">
+  <title>{% block title %}Дело рядом — услуги специалистов{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('marketplace.index') }}" aria-label="Дело рядом — на главную">
+        <span class="brand-mark">д.</span><span class="brand-name">дело <b>рядом</b></span>
+      </a>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a href="{{ url_for('marketplace.tasks') }}" class="{% if request.endpoint == 'marketplace.tasks' %}active{% endif %}">Задания</a>
+        <a href="{{ url_for('marketplace.specialists') }}" class="{% if request.endpoint == 'marketplace.specialists' %}active{% endif %}">Специалисты</a>
+      </nav>
+      <div class="header-actions">
+        {% if current_user %}
+          <a class="icon-link notification-link" href="{{ url_for('workspace.notifications') }}" aria-label="Уведомления">
+            <span class="icon-bell">♧</span>{% if unread_notifications %}<span class="notification-dot">{{ unread_notifications }}</span>{% endif %}
+          </a>
+          <a class="user-chip" href="{{ url_for('workspace.dashboard') }}"><span class="avatar avatar-small">{{ current_user.full_name[:1]|upper }}</span><span>{{ current_user.full_name.split()[0] }}</span></a>
+          <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="button button-quiet button-small" type="submit">Выйти</button></form>
+        {% else %}
+          <a class="button button-quiet button-small" href="{{ url_for('auth.login') }}">Войти</a>
+          <a class="button button-primary button-small" href="{{ url_for('auth.register') }}">Создать аккаунт</a>
+        {% endif %}
+      </div>
+      <button class="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false">☰</button>
+    </div>
+    <div class="mobile-menu" hidden>
+      <a href="{{ url_for('marketplace.tasks') }}">Задания</a><a href="{{ url_for('marketplace.specialists') }}">Специалисты</a>
+      {% if current_user %}<a href="{{ url_for('workspace.dashboard') }}">Мой кабинет</a>{% else %}<a href="{{ url_for('auth.login') }}">Войти</a>{% endif %}
+    </div>
+  </header>
+
+  <main>
+    <div class="container flash-area">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="flash flash-{{ category }}" role="status">{{ message }}<button type="button" class="flash-close" aria-label="Закрыть">×</button></div>
+      {% endfor %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand brand-footer" href="{{ url_for('marketplace.index') }}"><span class="brand-mark">д.</span><span class="brand-name">дело <b>рядом</b></span></a>
+      <p>Находите специалистов. Решайте задачи.</p>
+      <span class="footer-meta">Учебный проект · Информационная система агрегатора услуг</span>
+    </div>
+  </footer>
+</body>
+</html>
