@@ -1,0 +1,14 @@
+<nav class="admin-subnav" aria-label="Разделы управления ИС">
+  <a href="{{ url_for('admin.index') }}" class="{% if request.endpoint == 'admin.index' %}active{% endif %}">Обзор</a>
+  <a href="{{ url_for('admin.users') }}" class="{% if request.endpoint in ('admin.users', 'admin.edit_user') %}active{% endif %}">Пользователи</a>
+  <a href="{{ url_for('admin.categories') }}" class="{% if request.endpoint in ('admin.categories', 'admin.edit_category') %}active{% endif %}">Категории</a>
+  <a href="{{ url_for('admin.services') }}" class="{% if request.endpoint in ('admin.services', 'admin.edit_service') %}active{% endif %}">Услуги</a>
+  <a href="{{ url_for('admin.tasks') }}" class="{% if request.endpoint in ('admin.tasks', 'admin.edit_task') %}active{% endif %}">Задания</a>
+  <a href="{{ url_for('admin.proposals') }}" class="{% if request.endpoint == 'admin.proposals' %}active{% endif %}">Отклики</a>
+  <a href="{{ url_for('admin.orders') }}" class="{% if request.endpoint in ('admin.orders', 'admin.order_detail') %}active{% endif %}">Заказы и чат</a>
+  <a href="{{ url_for('admin.reviews') }}" class="{% if request.endpoint == 'admin.reviews' %}active{% endif %}">Отзывы</a>
+  <a href="{{ url_for('admin.reports') }}" class="{% if request.endpoint == 'admin.reports' %}active{% endif %}">Жалобы</a>
+  <a href="{{ url_for('admin.notifications') }}" class="{% if request.endpoint == 'admin.notifications' %}active{% endif %}">Уведомления</a>
+  <a href="{{ url_for('admin.queries') }}" class="{% if request.endpoint == 'admin.queries' %}active{% endif %}">Запросы Access</a>
+  <a href="{{ url_for('admin.audit') }}" class="{% if request.endpoint == 'admin.audit' %}active{% endif %}">База и журнал</a>
+</nav>

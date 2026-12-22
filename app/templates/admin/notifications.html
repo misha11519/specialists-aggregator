@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block title %}Уведомления — Управление ИС{% endblock %}
+{% block content %}<section class="container admin-page">
+  <div class="workspace-title"><div><div class="eyebrow">КОММУНИКАЦИИ</div><h1>Системные уведомления</h1><p class="muted">Отправка уведомлений конкретному пользователю или рассылка по ролям.</p></div></div>
+  {% include 'admin/_nav.html' %}
+  <section class="panel admin-block-space"><h2>Отправить уведомление</h2>
+    <form method="post" action="{{ url_for('admin.send_notification') }}" class="admin-form-grid">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <label>Получатели<select name="target"><option value="all">Все активные пользователи</option><option value="customer">Все заказчики</option><option value="specialist">Все специалисты</option><option value="admin">Все администраторы</option><optgroup label="Конкретный пользователь">{% for u in users %}<option value="{{ u.id }}">{{ u.full_name }} ({{ u.role }})</option>{% endfor %}</optgroup></select></label>
+      <label>Ссылка (необязательно)<input name="url" placeholder="/tasks или /dashboard" maxlength="255"></label>
+      <label class="span-2">Заголовок<input name="title" required minlength="2" maxlength="160"></label>
+      <label class="span-2">Текст уведомления<textarea name="body" rows="2" required minlength="2" maxlength="1500"></textarea></label>
+      <div class="span-2"><button class="button button-primary button-small" type="submit">Отправить</button></div>
+    </form>
+  </section>
+  <section class="panel"><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Дата</th><th>Пользователь</th><th>Заголовок и текст</th><th>Статус</th><th></th></tr></thead><tbody>
+    {% for n in notifications %}<tr><td>{{ n.created_at[:16] }}</td><td>{{ n.user_name }}</td><td><b>{{ n.title }}</b><small>{{ n.body|truncate(110) }}</small></td><td><span class="status-pill">{{ 'Прочитано' if n.is_read else 'Новое' }}</span></td><td><form method="post" action="{{ url_for('admin.delete_notification', notification_id=n.id) }}" class="inline-form"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="text-link link-danger" type="submit" data-confirm="Удалить уведомление?">Удалить</button></form></td></tr>{% else %}<tr><td colspan="5" class="muted">Уведомлений нет.</td></tr>{% endfor %}
+  </tbody></table></div></section>
+</section>{% endblock %}

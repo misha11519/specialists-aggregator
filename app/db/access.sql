@@ -54,6 +54,7 @@ CREATE TABLE tasks (
     id COUNTER CONSTRAINT PK_tasks PRIMARY KEY,
     customer_id LONG NOT NULL,
     category_id LONG NOT NULL,
+    source_service_id LONG,
     title TEXT(160) NOT NULL,
     description MEMO NOT NULL,
     city TEXT(100) NOT NULL DEFAULT '',
@@ -65,7 +66,8 @@ CREATE TABLE tasks (
     updated_at DATETIME NOT NULL DEFAULT Now(),
     CONSTRAINT UQ_tasks_id_customer UNIQUE (id, customer_id),
     CONSTRAINT FK_tasks_customer FOREIGN KEY (customer_id) REFERENCES users (id),
-    CONSTRAINT FK_tasks_category FOREIGN KEY (category_id) REFERENCES categories (id)
+    CONSTRAINT FK_tasks_category FOREIGN KEY (category_id) REFERENCES categories (id),
+    CONSTRAINT FK_tasks_source_service FOREIGN KEY (source_service_id) REFERENCES services (id) ON DELETE SET NULL
 );
 
 CREATE TABLE proposals (
@@ -176,6 +178,7 @@ CREATE TABLE admin_actions (
 CREATE INDEX IX_tasks_status_created ON tasks (status, created_at);
 CREATE INDEX IX_tasks_category_city ON tasks (category_id, city);
 CREATE INDEX IX_tasks_customer ON tasks (customer_id, created_at);
+CREATE INDEX IX_tasks_source_service ON tasks (source_service_id);
 CREATE INDEX IX_proposals_task_status ON proposals (task_id, status, created_at);
 CREATE INDEX IX_proposals_specialist ON proposals (specialist_id, created_at);
 CREATE INDEX IX_orders_customer ON orders (customer_id, status);

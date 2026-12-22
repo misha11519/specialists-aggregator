@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}Заказы — Управление ИС{% endblock %}
+{% block content %}<section class="container admin-page">
+  <div class="workspace-title"><div><div class="eyebrow">ИСПОЛНЕНИЕ</div><h1>Заказы и переписка</h1><p class="muted">Контроль сделок, смена статусов и просмотр сообщений между участниками.</p></div></div>
+  {% include 'admin/_nav.html' %}
+  <form method="get" class="panel admin-filter-bar">
+    <select name="status"><option value="">Все статусы</option><option value="active" {% if status=='active' %}selected{% endif %}>В работе</option><option value="completion_requested" {% if status=='completion_requested' %}selected{% endif %}>Ждёт подтверждения</option><option value="completed" {% if status=='completed' %}selected{% endif %}>Завершён</option><option value="cancelled" {% if status=='cancelled' %}selected{% endif %}>Отменён</option></select>
+    <button class="button button-outline button-small" type="submit">Фильтровать</button><a class="text-link" href="{{ url_for('admin.orders') }}">Сбросить</a>
+  </form>
+  <section class="panel"><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Заказ</th><th>Задание</th><th>Заказчик</th><th>Специалист</th><th>Сумма</th><th>Сообщений</th><th>Статус</th><th></th></tr></thead><tbody>
+    {% for o in orders %}<tr><td><b>№{{ o.id }}</b><small>{{ o.started_at[:10] }}</small></td><td>{{ o.task_title }}</td><td>{{ o.customer_name }}</td><td>{{ o.specialist_name }}</td><td>{{ o.agreed_price }} ₽</td><td>{{ o.messages_count }}</td><td><span class="status-pill">{{ {'active':'В работе','completion_requested':'На проверке','completed':'Завершён','cancelled':'Отменён'}.get(o.status, o.status) }}</span></td><td><a class="text-link" href="{{ url_for('admin.order_detail', order_id=o.id) }}">Управлять →</a></td></tr>{% else %}<tr><td colspan="8" class="muted">Заказов нет.</td></tr>{% endfor %}
+  </tbody></table></div></section>
+</section>{% endblock %}

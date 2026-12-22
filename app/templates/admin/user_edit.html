@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% block title %}Редактирование пользователя — Управление ИС{% endblock %}
+{% block content %}<section class="container admin-page">
+  <div class="breadcrumbs"><a href="{{ url_for('admin.index') }}">Управление ИС</a><span>/</span><a href="{{ url_for('admin.users') }}">Пользователи</a><span>/</span><span>#{{ user.id }}</span></div>
+  <div class="workspace-title"><div><div class="eyebrow">РЕДАКТИРОВАНИЕ ЗАПИСИ</div><h1>{{ user.full_name }}</h1></div></div>
+  {% include 'admin/_nav.html' %}
+  <form method="post" class="panel admin-form-grid">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label>ФИО<input name="full_name" value="{{ user.full_name }}" required maxlength="100"></label>
+    <label>Email<input name="email" type="email" value="{{ user.email }}" required maxlength="254"></label>
+    <label>Город<input name="city" value="{{ user.city }}" maxlength="100"></label>
+    <label>Телефон<input name="phone" value="{{ user.phone or '' }}" maxlength="40"></label>
+    <label>Роль<select name="role"><option value="customer" {% if user.role=='customer' %}selected{% endif %}>Заказчик</option><option value="specialist" {% if user.role=='specialist' %}selected{% endif %}>Специалист</option><option value="admin" {% if user.role=='admin' %}selected{% endif %}>Администратор</option></select></label>
+    <label>Статус<select name="is_active"><option value="1" {% if user.is_active %}selected{% endif %}>Активен</option><option value="0" {% if not user.is_active %}selected{% endif %}>Заблокирован</option></select></label>
+    <label class="span-2">Новый пароль (оставьте пустым, чтобы не менять)<input name="new_password" type="password" minlength="8" autocomplete="new-password"></label>
+    <div class="span-2 form-divider"><strong>Профиль специалиста</strong> (применяется при роли «Специалист»)</div>
+    <label class="span-2">Заголовок профиля<input name="headline" value="{{ profile.headline if profile else '' }}" maxlength="180"></label>
+    <label>Стаж (лет)<input name="experience_years" type="number" min="0" max="60" value="{{ profile.experience_years if profile else 0 }}"></label>
+    <label>Время ответа<select name="response_time">{% set rt = profile.response_time if profile else 'В течение дня' %}{% for opt in ('В течение часа','В течение дня','В течение 2 дней','По договорённости') %}<option value="{{ opt }}" {% if rt==opt %}selected{% endif %}>{{ opt }}</option>{% endfor %}</select></label>
+    <label class="span-2">О специалисте<textarea name="about" rows="4" maxlength="2000">{{ profile.about if profile else '' }}</textarea></label>
+    <div class="span-2 admin-form-actions"><button class="button button-primary button-small" type="submit">Сохранить изменения</button><a class="button button-quiet button-small" href="{{ url_for('admin.users') }}">Отмена</a></div>
+  </form>
+</section>{% endblock %}

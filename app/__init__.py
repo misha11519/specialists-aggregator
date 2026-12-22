@@ -1,12 +1,15 @@
 import hmac
 import secrets
 
-from flask import Flask, abort, current_app, g, render_template, request, session
+from flask import Flask, abort, current_app, g, jsonify, render_template, request, session
 
 from . import cli, db
 from .config import configure_app
 from .db import get_db
+from .db.queries import QUERIES
 from .routes import admin, auth, marketplace, workspace
+from project_api import ExchangeAPIError, convert_rub_usd, current_mode, rub_usd_rate
+import requests
 
 
 def create_app(test_config=None):
@@ -19,6 +22,50 @@ def create_app(test_config=None):
     app.register_blueprint(marketplace.bp)
     app.register_blueprint(workspace.bp)
     app.register_blueprint(admin.bp)
+
+    @app.get("/api/v1")
+    def api_index():
+        return jsonify({
+            "name": "Дело рядом API",
+            "version": "1.0",
+            "endpoints": {
+                "health": "/api/v1/health",
+                "rub_usd_rate": "/api/v1/exchange/rub-usd",
+                "conversion": "/api/v1/exchange/rub-usd?amount=1500&maximum=2500",
+            },
+        })
+
+    @app.get("/api/v1/health")
+    def api_health():
+        try:
+            row = get_db().execute("SELECT COUNT(*) FROM categories").fetchone()
+            return jsonify({
+                "status": "ok",
+                "database": "connected",
+                "backend": current_app.config.get("DATABASE_BACKEND", "access"),
+                "categories": int(row[0]),
+                "saved_queries": len(QUERIES),
+                "api_mode": current_mode(),
+            })
+        except Exception as exc:
+            current_app.logger.exception("Health check failed")
+            return jsonify({"status": "error", "database": "unavailable"}), 503
+
+    @app.get("/api/v1/exchange/rub-usd")
+    def api_rub_usd():
+        amount = request.args.get("amount")
+        maximum = request.args.get("maximum")
+        if maximum is not None and amount is None:
+            return jsonify({"error": "Параметр maximum требует amount."}), 400
+        try:
+            result = convert_rub_usd(amount, maximum) if amount is not None else rub_usd_rate()
+            result = {key: (str(value) if key == "rate" else value) for key, value in result.items()}
+            return jsonify(result)
+        except (ValueError, TypeError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        except (requests.RequestException, ExchangeAPIError, KeyError) as exc:
+            current_app.logger.warning("Exchange API unavailable: %s", exc)
+            return jsonify({"error": "Внешний сервис курса временно недоступен.", "source": "Frankfurter"}), 503
 
     @app.before_request
     def csrf_protect():
@@ -58,6 +105,24 @@ def create_app(test_config=None):
                 return key
         return "repair"
 
+    def category_photo_key(slug):
+        value = (slug or "").strip().lower()
+        direct = {
+            "remont", "home", "education", "design-dev", "beauty",
+            "photo-video", "delivery", "business", "computer-help", "other",
+            "repair", "cleaning", "tutoring",
+        }
+        if value in direct:
+            return value
+        aliases = {
+            "furniture-assembly": "remont",
+            "deep-cleaning": "cleaning",
+            "exam-prep": "tutoring",
+            "web-design": "design-dev",
+            "pc-networks": "computer-help",
+        }
+        return aliases.get(value, "other")
+
     @app.context_processor
     def inject_globals():
         if "csrf_token" not in session:
@@ -73,6 +138,7 @@ def create_app(test_config=None):
             "current_user": user,
             "unread_notifications": unread,
             "specialist_photo_key": specialist_photo_key,
+            "category_photo_key": category_photo_key,
         }
 
     @app.after_request

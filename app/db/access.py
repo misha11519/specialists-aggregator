@@ -1,4 +1,3 @@
-import re
 from datetime import date, datetime
 from pathlib import Path
 
@@ -66,11 +65,8 @@ class AccessCursor:
 
 
 def prepare_sql(sql: str) -> str:
-    statement = re.sub(r"\bCURRENT_TIMESTAMP\b", "Now()", sql.strip(), flags=re.I)
-    limit = re.search(r"\s+LIMIT\s+(\d+)\s*;?$", statement, re.I)
-    if limit:
-        statement = re.sub(r"^SELECT\s+", f"SELECT TOP {limit[1]} ", statement[:limit.start()], count=1, flags=re.I)
-    return statement
+    """Return native Access SQL without cross-database dialect translation."""
+    return sql.strip()
 
 
 class AccessConnection:
@@ -80,8 +76,6 @@ class AccessConnection:
     def execute(self, sql: str, params=()):
         cursor = self.raw.cursor()
         statement = prepare_sql(sql)
-        if statement.upper() == "BEGIN IMMEDIATE":
-            return AccessCursor(cursor)
         cursor.execute(statement, tuple(params))
         lastrowid = None
         if statement.upper().startswith("INSERT "):

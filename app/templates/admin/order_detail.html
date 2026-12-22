@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% block title %}Заказ №{{ order.id }} — Управление ИС{% endblock %}
+{% block content %}<section class="container admin-page">
+  <div class="breadcrumbs"><a href="{{ url_for('admin.index') }}">Управление ИС</a><span>/</span><a href="{{ url_for('admin.orders') }}">Заказы</a><span>/</span><span>Заказ №{{ order.id }}</span></div>
+  <div class="workspace-title"><div><div class="eyebrow">КАРТОЧКА ЗАКАЗА</div><h1>Заказ №{{ order.id }}: {{ order.task_title }}</h1><p class="muted">Заказчик: {{ order.customer_name }} ({{ order.customer_email }}) · Специалист: {{ order.specialist_name }} ({{ order.specialist_email }})</p></div></div>
+  {% include 'admin/_nav.html' %}
+  <div class="admin-grid">
+    <section class="panel">
+      <h2>Управление статусом и стоимостью</h2>
+      <form method="post" action="{{ url_for('admin.update_order_status', order_id=order.id) }}" class="admin-form-grid">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <label>Статус заказа<select name="status">{% for code, label in (('active','В работе'),('completion_requested','Ожидает подтверждения'),('completed','Завершён'),('cancelled','Отменён')) %}<option value="{{ code }}" {% if order.status==code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Согласованная сумма (₽)<input name="agreed_price" type="number" min="0" value="{{ order.agreed_price }}" required></label>
+        <div class="span-2"><button class="button button-primary button-small" type="submit">Обновить заказ</button></div>
+      </form>
+      <p class="muted small">Начат: {{ order.started_at[:16] }}{% if order.completed_at %} · Завершён: {{ order.completed_at[:16] }}{% endif %} · Срок по отклику: {{ order.estimated_days }} дн.</p>
+      <p>{{ order.task_description }}</p>
+      {% if reviews %}<h3>Отзывы по заказу</h3>{% for rev in reviews %}<div class="admin-report"><div class="admin-report-top"><b>{{ rev.reviewer_name }} → {{ rev.reviewee_name }}</b><span class="rating">{{ '★' * rev.rating }}</span></div><p>{{ rev.comment or 'Без комментария' }}</p></div>{% endfor %}{% endif %}
+    </section>
+    <section class="panel">
+      <h2>Переписка по заказу ({{ messages|length }})</h2>
+      <div class="admin-chat-list">{% for msg in messages %}<div class="admin-chat-item"><div class="admin-report-top"><b>{{ msg.sender_name }} <small class="muted">({{ msg.created_at[:16] }})</small></b><form method="post" action="{{ url_for('admin.delete_message', message_id=msg.id) }}" class="inline-form"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="text-link link-danger" type="submit" data-confirm="Удалить сообщение?">Удалить</button></form></div><p>{{ msg.body }}</p></div>{% else %}<p class="muted">Сообщений в заказе пока нет.</p>{% endfor %}</div>
+      <form method="post" action="{{ url_for('admin.post_order_message', order_id=order.id) }}" class="admin-form-grid">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <label class="span-2">Сообщение от имени администратора<textarea name="body" rows="2" required maxlength="4000" placeholder="Комментарий модератора по спорной ситуации..."></textarea></label>
+        <div class="span-2"><button class="button button-outline button-small" type="submit">Отправить в чат</button></div>
+      </form>
+    </section>
+  </div>
+</section>{% endblock %}

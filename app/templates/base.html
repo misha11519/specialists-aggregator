@@ -18,6 +18,9 @@
       <nav class="main-nav" aria-label="Основная навигация">
         <a href="{{ url_for('marketplace.tasks') }}" class="{% if request.endpoint == 'marketplace.tasks' %}active{% endif %}">Задания</a>
         <a href="{{ url_for('marketplace.specialists') }}" class="{% if request.endpoint == 'marketplace.specialists' %}active{% endif %}">Специалисты</a>
+        {% if current_user and current_user.role == 'admin' %}
+          <a href="{{ url_for('admin.index') }}" class="{% if request.blueprint == 'admin' %}active{% endif %}">Управление ИС</a>
+        {% endif %}
       </nav>
       <div class="header-actions">
         {% if current_user %}
@@ -35,6 +38,7 @@
     </div>
     <div class="mobile-menu" hidden>
       <a href="{{ url_for('marketplace.tasks') }}">Задания</a><a href="{{ url_for('marketplace.specialists') }}">Специалисты</a>
+      {% if current_user and current_user.role == 'admin' %}<a href="{{ url_for('admin.index') }}">Управление ИС</a>{% endif %}
       {% if current_user %}<a href="{{ url_for('workspace.dashboard') }}">Мой кабинет</a>{% else %}<a href="{{ url_for('auth.login') }}">Войти</a>{% endif %}
     </div>
   </header>

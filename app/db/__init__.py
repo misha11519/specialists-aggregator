@@ -1,27 +1,18 @@
-import sqlite3
 from pathlib import Path
 
 from flask import current_app, g
 
 from .access import connect_access
 from .schema import prepare_access
+from .queries import install_access_queries
 
 
 def get_db():
     if "db" not in g:
-        backend = current_app.config.get("DATABASE_BACKEND", "access").lower()
-        if backend == "sqlite":
-            db_path = current_app.config["DATABASE"]
-            Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-            conn = sqlite3.connect(db_path, detect_types=sqlite3.PARSE_DECLTYPES)
-            conn.row_factory = sqlite3.Row
-            conn.execute("PRAGMA foreign_keys = ON")
-            conn.execute("PRAGMA busy_timeout = 5000")
-            g.db = conn
-        elif backend == "access":
-            g.db = connect_access(Path(current_app.config["ACCESS_DATABASE"]).resolve())
-        else:
-            raise RuntimeError(f"Неизвестный тип базы данных: {backend}")
+        if current_app.config.get("DATABASE_BACKEND", "access").lower() != "access":
+            raise RuntimeError("Для работы «Дело рядом» требуется база Microsoft Access (.accdb).")
+        path = Path(current_app.config["ACCESS_DATABASE"]).resolve()
+        g.db = connect_access(path)
     return g.db
 
 
@@ -33,13 +24,12 @@ def close_db(_error=None) -> None:
 
 def init_db() -> None:
     config = current_app.config
-    backend = config["DATABASE_BACKEND"].lower()
-    if backend == "access":
-        prepare_access(Path(config["ACCESS_DATABASE"]), config.get("AUTO_CREATE_ACCESS", True))
+    if config.get("DATABASE_BACKEND", "access").lower() != "access":
+        raise RuntimeError("Проект настроен только для Microsoft Access.")
+    access_path = Path(config["ACCESS_DATABASE"]).resolve()
+    prepare_access(access_path, config.get("AUTO_CREATE_ACCESS", True))
+    install_access_queries(access_path)
     db = get_db()
-    if backend == "sqlite":
-        schema = Path(__file__).with_name("sqlite.sql").read_text(encoding="utf-8")
-        db.executescript(schema)
     seed_categories(db)
 
 

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block title %}Услуги — Управление ИС{% endblock %}
+{% block content %}<section class="container admin-page">
+  <div class="workspace-title"><div><div class="eyebrow">КАТАЛОГ</div><h1>Услуги специалистов</h1><p class="muted">Добавление, редактирование, скрытие и удаление услуг в базе данных.</p></div></div>
+  {% include 'admin/_nav.html' %}
+  <details class="panel admin-create-box"><summary>+ Добавить услугу</summary>
+    <form method="post" action="{{ url_for('admin.create_service') }}" class="admin-form-grid">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <label>Специалист<select name="specialist_id" required>{% for sp in specialists %}<option value="{{ sp.id }}">{{ sp.full_name }}</option>{% endfor %}</select></label>
+      <label>Категория<select name="category_id" required>{% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}</select></label>
+      <label class="span-2">Название услуги<input name="title" required minlength="3" maxlength="140"></label>
+      <label>Цена от (₽)<input name="price_from" type="number" min="0" required></label>
+      <label>Единица измерения<select name="price_unit"><option value="за услугу">за услугу</option><option value="в час">в час</option><option value="в день">в день</option></select></label>
+      <label class="span-2">Описание<textarea name="description" rows="2" maxlength="2000"></textarea></label>
+      <div class="span-2"><button class="button button-primary button-small" type="submit">Создать услугу</button></div>
+    </form>
+  </details>
+  <form method="get" class="panel admin-filter-bar">
+    <input name="q" value="{{ q }}" placeholder="Поиск по названию услуги или специалисту">
+    <select name="category"><option value="">Все категории</option>{% for cat in categories %}<option value="{{ cat.id }}" {% if category_id==cat.id %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}</select>
+    <button class="button button-outline button-small" type="submit">Фильтровать</button><a class="text-link" href="{{ url_for('admin.services') }}">Сбросить</a>
+  </form>
+  <section class="panel"><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>ID</th><th>Услуга</th><th>Специалист</th><th>Категория</th><th>Цена</th><th>Статус</th><th>Действия</th></tr></thead><tbody>
+    {% for s in services %}<tr><td>#{{ s.id }}</td><td><b>{{ s.title }}</b><small>{{ (s.description or '')|truncate(80) }}</small></td><td>{{ s.specialist_name }}</td><td>{{ s.category_name }}</td><td>{{ s.price_from }} ₽ / {{ s.price_unit }}</td><td><span class="status-pill {% if not s.is_active %}status-danger{% endif %}">{{ 'Активна' if s.is_active else 'Скрыта' }}</span></td><td class="table-actions"><a class="text-link" href="{{ url_for('admin.edit_service', service_id=s.id) }}">Изм.</a><form method="post" action="{{ url_for('admin.toggle_service', service_id=s.id) }}" class="inline-form"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="text-link" type="submit">{{ 'Скрыть' if s.is_active else 'Показать' }}</button></form><form method="post" action="{{ url_for('admin.delete_service', service_id=s.id) }}" class="inline-form"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="text-link link-danger" type="submit" data-confirm="Удалить услугу «{{ s.title }}»?">Удалить</button></form></td></tr>{% else %}<tr><td colspan="7" class="muted">Услуги не найдены.</td></tr>{% endfor %}
+  </tbody></table></div></section>
+</section>{% endblock %}

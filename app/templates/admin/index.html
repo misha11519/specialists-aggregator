@@ -1,2 +1,44 @@
-{% extends 'base.html' %}{% block title %}Панель администратора — Дело рядом{% endblock %}
-{% block content %}<section class="container admin-page"><div class="workspace-title"><div><div class="eyebrow">УПРАВЛЕНИЕ ПЛАТФОРМОЙ</div><h1>Панель администратора</h1><p class="muted">Пользователи, заказы и модерация контента.</p></div><a class="button button-outline" href="{{ url_for('admin.reports') }}">Все жалобы ({{ stats.new_reports }})</a></div><div class="metric-grid metric-grid-five"><div class="metric-card"><span>Пользователи</span><b>{{ stats.users }}</b></div><div class="metric-card"><span>Специалисты</span><b>{{ stats.specialists }}</b></div><div class="metric-card"><span>Задания</span><b>{{ stats.tasks }}</b></div><div class="metric-card"><span>Активные заказы</span><b>{{ stats.active_orders }}</b></div><div class="metric-card"><span>Новые жалобы</span><b>{{ stats.new_reports }}</b></div></div><div class="admin-grid"><section class="panel"><div class="section-heading compact"><h2>Последние пользователи</h2></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Пользователь</th><th>Роль</th><th>Статус</th><th></th></tr></thead><tbody>{% for user in users %}<tr><td><b>{{ user.full_name }}</b><small>{{ user.email }}</small></td><td>{{ {'customer':'Заказчик','specialist':'Специалист','admin':'Администратор'}.get(user.role,user.role) }}</td><td><span class="status-pill">{{ 'Активен' if user.is_active else 'Заблокирован' }}</span></td><td>{% if user.role!='admin' %}<form method="post" action="{{ url_for('admin.toggle_user', user_id=user.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="text-link" type="submit">{{ 'Заблокировать' if user.is_active else 'Разблокировать' }}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div></section><section class="panel"><div class="section-heading compact"><h2>Последние жалобы</h2><a class="text-link" href="{{ url_for('admin.reports') }}">Все →</a></div>{% for report in reports %}<div class="admin-report"><div class="admin-report-top"><b>Жалоба №{{ report.id }}</b><span class="status-pill">{{ {'new':'Новая','reviewing':'Проверяется','resolved':'Решена','rejected':'Отклонена'}.get(report.status,report.status) }}</span></div><p>{{ report.reason|truncate(120) }}</p><small class="muted">От: {{ report.reporter_name }}{% if report.target_name %} · На: {{ report.target_name }}{% endif %}</small></div>{% else %}<p class="muted">Жалоб нет.</p>{% endfor %}</section></div></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Управление ИС — Дело рядом{% endblock %}
+{% block content %}
+<section class="container admin-page">
+  <div class="workspace-title">
+    <div>
+      <div class="eyebrow">УПРАВЛЕНИЕ ИНФОРМАЦИОННОЙ СИСТЕМОЙ</div>
+      <h1>Панель администратора</h1>
+      <p class="muted">Полное веб-управление пользователями, каталогом, заказами, модерацией и базой Microsoft Access.</p>
+    </div>
+    <div class="admin-actions">
+      <a class="button button-primary button-small" href="{{ url_for('admin.queries') }}">Запросы Access ({{ stats.queries }})</a>
+      <a class="button button-outline button-small" href="{{ url_for('admin.audit') }}">Сводка БД</a>
+    </div>
+  </div>
+  {% include 'admin/_nav.html' %}
+  <div class="metric-grid admin-metrics-grid">
+    <a class="metric-card metric-link" href="{{ url_for('admin.users') }}"><span>Пользователи</span><b>{{ stats.users }}</b><small>Специалистов: {{ stats.specialists }}</small></a>
+    <a class="metric-card metric-link" href="{{ url_for('admin.categories') }}"><span>Категории</span><b>{{ stats.categories }}</b><small>Услуг в каталоге: {{ stats.services }}</small></a>
+    <a class="metric-card metric-link" href="{{ url_for('admin.tasks') }}"><span>Задания</span><b>{{ stats.tasks }}</b><small>Откликов: {{ stats.proposals }}</small></a>
+    <a class="metric-card metric-link" href="{{ url_for('admin.orders') }}"><span>Активные заказы</span><b>{{ stats.active_orders }}</b><small>Завершено: {{ stats.completed_orders }}</small></a>
+    <a class="metric-card metric-link" href="{{ url_for('admin.reports') }}"><span>Жалобы в работе</span><b>{{ stats.new_reports }}</b><small>Отзывов: {{ stats.reviews }}</small></a>
+    <a class="metric-card metric-link" href="{{ url_for('admin.notifications') }}"><span>Непрочитанные уведомления</span><b>{{ stats.unread_notifications }}</b><small>Запросов Access: {{ stats.queries }}</small></a>
+  </div>
+  <div class="admin-grid">
+    <section class="panel">
+      <div class="section-heading compact"><h2>Последние пользователи</h2><a class="text-link" href="{{ url_for('admin.users') }}">Все →</a></div>
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Пользователь</th><th>Роль</th><th>Статус</th><th></th></tr></thead><tbody>
+        {% for user in users %}<tr><td><b>{{ user.full_name }}</b><small>{{ user.email }} · {{ user.city or '—' }}</small></td><td>{{ {'customer':'Заказчик','specialist':'Специалист','admin':'Администратор'}.get(user.role, user.role) }}</td><td><span class="status-pill {% if not user.is_active %}status-danger{% endif %}">{{ 'Активен' if user.is_active else 'Заблокирован' }}</span></td><td class="table-actions"><a class="text-link" href="{{ url_for('admin.edit_user', user_id=user.id) }}">Изм.</a>{% if user.id != current_user.id %}<form method="post" action="{{ url_for('admin.toggle_user', user_id=user.id) }}" class="inline-form"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="text-link" type="submit">{{ 'Блок' if user.is_active else 'Разблок' }}</button></form>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+    <section class="panel">
+      <div class="section-heading compact"><h2>Активные жалобы</h2><a class="text-link" href="{{ url_for('admin.reports') }}">Все →</a></div>
+      {% for report in reports %}<div class="admin-report"><div class="admin-report-top"><b>Жалоба №{{ report.id }}</b><span class="status-pill">{{ {'new':'Новая','reviewing':'Проверяется','resolved':'Решена','rejected':'Отклонена'}.get(report.status, report.status) }}</span></div><p>{{ report.reason|truncate(130) }}</p><small class="muted">От: {{ report.reporter_name }}{% if report.target_name %} · На: {{ report.target_name }}{% endif %}{% if report.task_title %} · Задание: {{ report.task_title }}{% endif %}</small></div>{% else %}<p class="muted">Активных жалоб нет.</p>{% endfor %}
+    </section>
+  </div>
+  <section class="panel admin-block-space">
+    <div class="section-heading compact"><h2>Последние действия администраторов</h2><a class="text-link" href="{{ url_for('admin.audit') }}">Полный журнал →</a></div>
+    {% if actions %}<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Дата</th><th>Администратор</th><th>Действие</th><th>Объект</th><th>Подробности</th></tr></thead><tbody>
+      {% for item in actions %}<tr><td>{{ item.created_at[:16] }}</td><td>{{ item.admin_name }}</td><td><code>{{ item.action_name }}</code></td><td>{{ item.target_type }} #{{ item.target_id }}</td><td>{{ item.details }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="muted">Записей в журнале пока нет.</p>{% endif %}
+  </section>
+</section>
+{% endblock %}

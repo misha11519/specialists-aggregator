@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block title %}Редактирование категории — Управление ИС{% endblock %}
+{% block content %}<section class="container admin-page">
+  <div class="breadcrumbs"><a href="{{ url_for('admin.index') }}">Управление ИС</a><span>/</span><a href="{{ url_for('admin.categories') }}">Категории</a><span>/</span><span>#{{ category.id }}</span></div>
+  <div class="workspace-title"><div><div class="eyebrow">РЕДАКТИРОВАНИЕ КАТЕГОРИИ</div><h1>{{ category.name }}</h1></div></div>
+  {% include 'admin/_nav.html' %}
+  <form method="post" class="panel admin-form-grid">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label>Название<input name="name" value="{{ category.name }}" required maxlength="120"></label>
+    <label>Slug<input name="slug" value="{{ category.slug }}" required pattern="[a-z0-9][a-z0-9-]{1,79}"></label>
+    <label>Родительская категория<select name="parent_id"><option value="">Корневая категория</option>{% for p in parents %}<option value="{{ p.id }}" {% if category.parent_id==p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></label>
+    <label>Порядок сортировки<input name="sort_order" type="number" value="{{ category.sort_order }}"></label>
+    <label>Статус<select name="is_active"><option value="1" {% if category.is_active %}selected{% endif %}>Активна</option><option value="0" {% if not category.is_active %}selected{% endif %}>Скрыта</option></select></label>
+    <label class="span-2">Описание<textarea name="description" rows="3" maxlength="1500">{{ category.description or '' }}</textarea></label>
+    <div class="span-2 admin-form-actions"><button class="button button-primary button-small" type="submit">Сохранить</button><a class="button button-quiet button-small" href="{{ url_for('admin.categories') }}">Отмена</a></div>
+  </form>
+</section>{% endblock %}

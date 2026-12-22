@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Изменение услуги — Дело рядом{% endblock %}
+{% block content %}
+<section class="container workspace-page">
+  <aside class="workspace-sidebar">
+    <div class="workspace-user"><span class="avatar avatar-large">{{ current_user.full_name[:1]|upper }}</span><b>{{ current_user.full_name }}</b><small>Специалист · {{ current_user.city }}</small></div>
+    <nav class="workspace-nav"><a href="{{ url_for('workspace.dashboard') }}">Обзор</a><a href="{{ url_for('workspace.orders') }}">Мои заказы</a><a class="active" href="{{ url_for('workspace.services_manage') }}">Мои услуги</a><a href="{{ url_for('workspace.profile') }}">Профиль</a></nav>
+  </aside>
+  <div class="workspace-main">
+    <div class="workspace-title"><div><div class="eyebrow">КАТАЛОГ УСЛУГ</div><h1>Изменить услугу</h1><p class="muted">Обновите описание, категорию и стоимость предложения.</p></div></div>
+    <form method="post" class="panel form-stack">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <label>Название<input name="title" required minlength="3" maxlength="140" value="{{ service.title }}"></label>
+      <label>Описание<textarea name="description" rows="5" maxlength="2000">{{ service.description }}</textarea></label>
+      <div class="form-grid-three">
+        <label>Категория<select name="category_id" required>{% for category in categories %}<option value="{{ category.id }}" {% if category.id|string==service.category_id|string %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></label>
+        <label>Цена от, ₽<input type="number" name="price_from" min="0" max="1000000000" required value="{{ service.price_from }}"></label>
+        <label>Единица<select name="price_unit"><option {% if service.price_unit=='за услугу' %}selected{% endif %}>за услугу</option><option {% if service.price_unit=='в час' %}selected{% endif %}>в час</option><option {% if service.price_unit=='в день' %}selected{% endif %}>в день</option></select></label>
+      </div>
+      <div class="button-row"><button class="button button-primary" type="submit">Сохранить изменения</button><a class="button button-outline" href="{{ url_for('workspace.services_manage') }}">Отмена</a></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

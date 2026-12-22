@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block title %}Редактирование услуги — Управление ИС{% endblock %}
+{% block content %}<section class="container admin-page">
+  <div class="breadcrumbs"><a href="{{ url_for('admin.index') }}">Управление ИС</a><span>/</span><a href="{{ url_for('admin.services') }}">Услуги</a><span>/</span><span>#{{ service.id }}</span></div>
+  <div class="workspace-title"><div><div class="eyebrow">РЕДАКТИРОВАНИЕ УСЛУГИ</div><h1>{{ service.title }}</h1></div></div>
+  {% include 'admin/_nav.html' %}
+  <form method="post" class="panel admin-form-grid">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label class="span-2">Название<input name="title" value="{{ service.title }}" required maxlength="140"></label>
+    <label>Категория<select name="category_id">{% for cat in categories %}<option value="{{ cat.id }}" {% if service.category_id==cat.id %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}</select></label>
+    <label>Статус<select name="is_active"><option value="1" {% if service.is_active %}selected{% endif %}>Активна</option><option value="0" {% if not service.is_active %}selected{% endif %}>Скрыта</option></select></label>
+    <label>Цена от (₽)<input name="price_from" type="number" min="0" value="{{ service.price_from }}" required></label>
+    <label>Единица измерения<select name="price_unit">{% for u in ('за услугу','в час','в день') %}<option value="{{ u }}" {% if service.price_unit==u %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></label>
+    <label class="span-2">Описание<textarea name="description" rows="4" maxlength="2000">{{ service.description or '' }}</textarea></label>
+    <div class="span-2 admin-form-actions"><button class="button button-primary button-small" type="submit">Сохранить</button><a class="button button-quiet button-small" href="{{ url_for('admin.services') }}">Отмена</a></div>
+  </form>
+</section>{% endblock %}

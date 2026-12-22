@@ -1,0 +1,26 @@
+<section class="currency-panel" aria-label="Цена в долларах США">
+  <h3>Цена в долларах США</h3>
+  {% if extra %}
+    {% if extra.error %}
+      <p class="rate-error" role="alert">{{ extra.error }} Цена в рублях сохранена.</p>
+    {% else %}
+      {% if extra.demo %}
+        <strong class="demo-label">Учебный пример</strong>
+      {% endif %}
+      <p class="price-usd">{% if task.budget_min is none %}до {% elif task.budget_max is none %}от {% endif %}{{ extra.text }}</p>
+      {% if extra.demo %}
+        <p class="rate-note">Учебный курс: 1 RUB = 0.012 USD. Это пример расчёта.</p>
+      {% else %}
+        <p class="rate-note">Источник: <a class="text-link" href="{{ extra.url }}">{{ extra.source }}</a>. Сумма справочная.</p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+  <form method="get" class="currency-form">
+    <button type="submit" name="extra" value="1" class="button button-outline button-small">
+      {% if extra and extra.error %}Повторить запрос{% else %}Показать цену в USD{% endif %}
+    </button>
+  </form>
+  {% if extra %}
+    <a class="text-link currency-toggle" href="{{ url_for('marketplace.task_detail', task_id=task.id) }}">Показать в рублях</a>
+  {% endif %}
+</section>

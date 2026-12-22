@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block title %}База данных и журнал — Управление ИС{% endblock %}
+{% block content %}<section class="container admin-page">
+  <div class="workspace-title">
+    <div><div class="eyebrow">СОСТОЯНИЕ MICROSOFT ACCESS</div><h1>Структура базы данных и журнал действий</h1><p class="muted">Файл БД: <code>{{ db_path }}</code> · Таблиц: {{ tables|length }} · Сохранённых запросов: {{ queries_count }}</p></div>
+    <div class="admin-actions"><form method="post" action="{{ url_for('admin.reinstall_queries') }}" class="inline-form"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="button button-outline button-small" type="submit">Перепроверить запросы Access</button></form></div>
+  </div>
+  {% include 'admin/_nav.html' %}
+  <section class="panel admin-block-space"><h2>Наполнение таблиц базы данных ({{ tables|length }} таблиц)</h2>
+    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Таблица Access</th><th>Назначение</th><th>Количество записей</th></tr></thead><tbody>
+      {% for t in tables %}<tr><td><code>{{ t.name }}</code></td><td>{{ t.label }}</td><td><b>{{ t.count }}</b></td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="panel"><h2>Журнал действий администраторов</h2>
+    {% if actions %}<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>ID</th><th>Дата</th><th>Администратор</th><th>Операция</th><th>Объект</th><th>Подробности</th></tr></thead><tbody>
+      {% for a in actions %}<tr><td>#{{ a.id }}</td><td>{{ a.created_at[:16] }}</td><td>{{ a.admin_name }}</td><td><code>{{ a.action_name }}</code></td><td>{{ a.target_type }} #{{ a.target_id }}</td><td>{{ a.details }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="muted">Журнал пока пуст.</p>{% endif %}
+  </section>
+</section>{% endblock %}
